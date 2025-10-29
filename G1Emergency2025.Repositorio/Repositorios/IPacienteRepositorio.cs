@@ -1,0 +1,14 @@
+﻿using G1Emergency2025.BD.Datos.Entity;
+using G1Emergency2025.Shared.DTO;
+
+namespace G1Emergency2025.Repositorio.Repositorios
+{
+    public interface IPacienteRepositorio : IRepositorio<Paciente>
+    {
+        Task<PacienteDTO?> SelectById(int id);
+        Task<List<PacienteResumenDTO>> SelectListaPaciente();
+        Task<Paciente?> SelectByObraSocial(string cod);
+        Task AsociarEvento(int pacienteId, int eventoId);
+        Task<int> CrearPacienteConPersona(Persona persona, Paciente paciente);
+    }
+}

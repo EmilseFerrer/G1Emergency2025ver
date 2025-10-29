@@ -1,0 +1,66 @@
+﻿@page "/paciente/detalle/{Id:int}"
+@inject IHttpServicio Http
+
+<h3>Detalle del Paciente</h3>
+
+@if (paciente == null && string.IsNullOrEmpty(mensajeError))
+{
+    <p>Cargando...</p>
+}
+else if (!string.IsNullOrEmpty(mensajeError))
+{
+    <div class="alert alert-danger">Error: @mensajeError</div>
+}
+else
+{
+    <div class="card p-3 shadow-sm rounded-4" style="max-width: 480px;">
+        <div class="mb-2"><strong>Nombre:</strong> @paciente?.Nombre</div>
+        <div class="mb-2"><strong>DNI:</strong> @paciente?.DNI</div>
+        <div class="mb-2"><strong>Edad:</strong> @paciente?.Edad</div>
+        <div class="mb-2"><strong>Sexo:</strong> @paciente?.Sexo</div>
+
+        <div class="mb-2"><strong>Obra Social:</strong> @paciente?.ObraSocial</div>
+
+        <div class="mb-2"><strong>Domicilio:</strong> @paciente?.Dirección</div>
+
+        
+    </div>
+}
+<br />
+<button class="btn btn-secondary" @onclick="VolverAEventos">← Volver a Lista de Eventos</button>
+
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    PacienteDTO? paciente;
+    string? mensajeError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            
+            var resp = await Http.Get<PacienteDTO>($"api/paciente/Id/{Id}");
+
+            if (!resp.Error && resp.Respuesta is not null)
+            {
+                paciente = resp.Respuesta;
+            }
+            else
+            {
+                mensajeError = resp.ObtenerError() ?? "No se pudo obtener el paciente.";
+            }
+        }
+        catch (Exception ex)
+        {
+            mensajeError = $"Error inesperado: {ex.Message}";
+        }
+    }
+    [Inject] NavigationManager Nav { get; set; } = default!;
+
+    private void VolverAEventos()
+    {
+        Nav.NavigateTo("/eventos");
+    }
+}
